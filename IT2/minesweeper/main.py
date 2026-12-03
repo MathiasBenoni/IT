@@ -14,32 +14,36 @@ defalut_color = "gray"
 mine_color = "red"
 
 def create_solution(width, height, size, padding, top_space, num_mines):
-  boxes = []
   columns = (width - padding) // (size + padding)
   rows = (height - top_space - padding) // (size + padding)
   start_y = height - rows * (size + padding)
 
-
+  # grid[row][col] gives the box at that position
+  grid = []
   for row in range(rows):
+    row_list = []
     for col in range(columns):
       x = padding + col * (size + padding)
       y = start_y + row * (size + padding)
       box = classes.Box((x, y), size, defalut_color)
-      boxes.append(box)
+      row_list.append(box)
+    grid.append(row_list)
 
   mines_in_game = []
   while len(mines_in_game) < num_mines:
-    mine = random.choice(boxes)
+    row = random.randint(0, rows - 1)
+    col = random.randint(0, columns - 1)
+    mine = grid[row][col]
     if mine not in mines_in_game:
       mine.color = mine_color
       mines_in_game.append(mine)
 
-  return boxes
+  return grid
 
 
 pygame.init()
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
-boxes = create_solution(WIDTH, HEIGHT, SIZE, PADDING, 100, MINES)
+grid = create_solution(WIDTH, HEIGHT, SIZE, PADDING, 100, MINES)
 
 running = True
 while running:
@@ -47,8 +51,9 @@ while running:
     if event.type == pygame.QUIT:
       running = False
   screen.fill((30, 30, 30))
-  for box in boxes:
-    box.draw_self(screen)
+  for row_list in grid:
+    for box in row_list:
+      box.draw_self(screen)
   pygame.display.flip()
 
 pygame.quit()

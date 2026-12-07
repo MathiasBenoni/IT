@@ -20,7 +20,6 @@ def create_solution(width, height, size, padding, top_space, num_mines):
   rows = (height - top_space - padding) // (size + padding)
   start_y = height - rows * (size + padding)
 
-  # grid[row][col] gives the box at that position
   grid = []
   for row in range(rows):
     row_list = []
@@ -37,12 +36,33 @@ def create_solution(width, height, size, padding, top_space, num_mines):
     mine = grid[row][col]
     if mine not in mines_in_game:
       mine.color = mine_color
+      mine.mine = True
       mines_in_game.append(mine)
+
+  
+
+  for row in range(rows):
+    for col in range(columns):
+      count = 0
+      
+      if grid[row][col].mine == True:
+        continue
+
+      for dr in [-1, 0, 1]:
+        for dc in [-1, 0, 1]:
+          r = row + dr
+          c = col + dc
+          if r >= 0 and r < rows and c >= 0 and c < columns:
+            if grid[r][c].mine:
+              count += 1
+
+        grid[row][col].count = count
 
   return grid
 
 
 pygame.init()
+font = pygame.font.SysFont(None, 40)
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 grid = create_solution(WIDTH, HEIGHT, SIZE, PADDING, 100, MINES)
 
@@ -60,11 +80,13 @@ while running:
         mouse_pos = event.pos
   
         for row in range(len(grid)):
-  
-          for col in range(len(grid[row])):
-            box = grid[row][col]
-            if box.click(mouse_pos) and box.mine:
-              print("DEAD")
+            for col in range(len(grid[row])):
+              box = grid[row][col]
+              if box.click(mouse_pos):
+                box.revealed = True
+                print("Clicked col", col, "row", row)
+                if box.mine:
+                  print("DEAD")
               
             print("Clicked col", col, "row", row)
 
@@ -72,7 +94,7 @@ while running:
 
   for row_list in grid:
     for box in row_list:
-      box.draw_self(screen)
+      box.draw_self(screen, font)
 
 
 

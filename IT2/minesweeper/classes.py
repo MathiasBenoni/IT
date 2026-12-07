@@ -15,9 +15,24 @@ class Box(Entity):
     self.size = size
     self.mine = mine
     self.color = color
+    self.count = 0
+    self.revealed = False
 
-  def draw_self(self, screen):
+  def draw_self(self, screen, font):
+
+    if not self.revealed:
+        pygame.draw.rect(screen, "blue", (self.x, self.y, self.size, self.size))
+        return
+
     pygame.draw.rect(screen, self.color, (self.x, self.y, self.size, self.size))
+
+
+    if self.count > 0 and not self.mine:
+      text = font.render(str(self.count), True, "black")
+      center_x = self.x + self.size // 2
+      center_y = self.y + self.size // 2
+      text_rect = text.get_rect(center=(center_x, center_y))
+      screen.blit(text, text_rect)
 
   def click(self, mouse_pos : pygame.Vector2):
     rect = pygame.Rect(self.x, self.y, self.size, self.size)

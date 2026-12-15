@@ -114,7 +114,7 @@ class Parkeringshus:
   
 
 hus = Parkeringshus()
-bil = Bil("AB12345", "abcdef", 91234567)
+bil = Bil("AS12345", "asdfg", 23456789)
 hus.kjor_inn(bil, 7.5)
 print(hus.ledige_plasser())   # 19
 print(hus.kjor_ut(bil, 9.2))  # 7-10, 150 kr
